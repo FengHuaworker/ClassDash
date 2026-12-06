@@ -1,0 +1,272 @@
+/* ============================================================
+   ClassDash · 布局层
+   gallery —— 焦点页 + 左侧缩略页栏（默认）
+   grid    —— 常规栅格：五块同屏
+   两种视图之间用 FLIP 补间（JS 计算），页面切换用 transform 过渡
+   ============================================================ */
+
+/* 卡片成为容器：按自身宽度收缩排版 */
+.page{ container-type:inline-size; container-name:pg; }
+
+/* ---------- 工作区改 flex：页栏可动画收起 ---------- */
+.work{
+  display:flex !important;
+  gap: clamp(.8rem,1.3vw,1.4rem);
+}
+.rail{
+  flex:0 0 14.6rem; min-width:0; overflow:hidden;
+  transition: flex-basis .55s var(--ease), opacity .32s var(--ease-soft), margin .55s var(--ease);
+}
+.stage{ flex:1 1 auto; min-width:0; }
+
+.work.is-grid .rail{
+  flex-basis:0;
+  opacity:0;
+  pointer-events:none;
+  margin-right: calc(-1 * clamp(.8rem,1.3vw,1.4rem));
+}
+
+/* ---------- 常规栅格 ---------- */
+.stage.is-grid{
+  display:grid;
+  gap: var(--gap);
+  grid-template-columns: 25fr 40fr 35fr;
+  grid-template-rows: 54fr 46fr;
+  grid-template-areas:
+    "clock notice  score"
+    "sched homework side";
+}
+.stage.is-grid .page{
+  position:relative;
+  inset:auto;
+  opacity:1;
+  transform:none;
+  pointer-events:auto;
+  cursor:pointer;
+}
+.stage.is-grid .page[data-page="clock"] { grid-area:clock; }
+.stage.is-grid .page[data-page="notice"]{ grid-area:notice; }
+.stage.is-grid .page[data-page="score"] { grid-area:score; }
+.stage.is-grid .page[data-page="sched"] { grid-area:sched; }
+.stage.is-grid .page[data-page="homework"]{ grid-area:homework; }
+.stage.is-grid .page[data-page="side"]  { grid-area:side; }
+
+/* 栅格里点卡片 = 放大到该页 */
+.stage.is-grid .page::after{
+  content:''; position:absolute; inset:0; border-radius:var(--r-lg);
+  box-shadow: inset 0 0 0 0 rgba(143,162,182,0);
+  transition: box-shadow .3s var(--ease);
+  pointer-events:none;
+}
+.stage.is-grid .page:active::after{ box-shadow: inset 0 0 0 2px rgba(143,162,182,.45); }
+
+/* ---------- 长按反馈：卡片顶部进度线 ---------- */
+.press-bar{
+  position:absolute; left:1.1rem; right:1.1rem; top:.55rem; height:2.5px;
+  border-radius:3px; z-index:12; pointer-events:none;
+  background:linear-gradient(90deg, var(--main-2), var(--main));
+  transform-origin:0 50%; transform:scaleX(0);
+  animation: pressGrow .62s linear forwards;
+}
+@keyframes pressGrow{ to{ transform:scaleX(1) } }
+.card.pressing{ box-shadow: inset 0 0 0 2px rgba(143,162,182,.35), var(--sh-1); }
+
+/* 页栏收起后底栏不再需要给浮动按钮让位（按钮已在底栏流内） */
+.dock{ padding-right: 0; }
+
+/* ============================================================
+   紧凑排版：容器变窄时（栅格视图 / 小屏）自动降级
+   ============================================================ */
+@container pg (max-width: 860px){
+  .card{ padding:.72rem .8rem; border-radius:1.2rem; }
+  .card-head{ margin-bottom:.45rem; }
+  .kicker{ font-size:.52rem; letter-spacing:.16em; }
+  .chip-tag{ font-size:.54rem; padding:.14rem .4rem; }
+
+  /* ① 时间 */
+  .sp--clock{ grid-template-columns:1fr; gap:.5rem; }
+  .sp--clock .sp-l{ flex:0 0 auto; }
+  .sp--clock .sp-r{ padding-left:0; }
+  .sp--clock .sp-r::before{ display:none; }
+  .clock{ font-size: min(23cqw, 3.6rem); }
+  .clock-meta{ margin-top:.25rem; }
+  .sec-bar{ height:2px; }
+  .clock-sec{ font-size:.56rem; }
+  .p1-week{ display:none; }
+  .period-big{ gap:.5rem; }
+  .ring{ width:3.1rem; height:3.1rem; }
+  .ring::before{ inset:4px; }
+  .ring-in{ gap:0; }
+  .ring-n{ font-size:1.02rem; }
+  .ring-k{ font-size:clamp(.38rem,1.1cqw,.5rem); letter-spacing:.06em; }
+  .pb-subject{ font-size:.95rem; }
+  .pb-time{ font-size:.56rem; margin-top:.1rem; }
+  .pb-left{ font-size:.54rem; padding:.1rem .4rem; margin-top:.2rem; }
+  .ln{ margin:.45rem 0; }
+  .dp-top{ font-size:.54rem; letter-spacing:.08em; }
+  .dp-top b{ font-size:.66rem; }
+  .dp-track{ margin-top:.28rem; height:.24rem; }
+  .kpi3{ gap:.26rem; margin-top:.4rem; }
+  .kpi{ padding:.28rem .38rem; border-radius:.5rem; }
+  .kpi b{ font-size:.92rem; }
+  .kpi span{ font-size:.46rem; letter-spacing:.08em; }
+  .next-row{ margin-top:.45rem; padding-top:.4rem; }
+  .nr-k{ font-size:.5rem; }
+  .nr-v{ font-size:.64rem; }
+
+  /* ② 公告 */
+  .sp--notice{ grid-template-columns:1fr; gap:.4rem; }
+  .sp--notice .sp-r{ display:none; }
+  .n-tag{ font-size:.5rem; padding:.16rem .42rem; }
+  .n-time{ font-size:.54rem; }
+  .n-title{ font-size: min(7.2cqw, 1.55rem); max-width:100%; margin-top:.32rem; line-height:1.22; }
+  .n-body{ font-size:.76rem; line-height:1.62; -webkit-line-clamp:4; max-width:100%; margin-top:.34rem; }
+  .n-idx{ font-size:4rem; bottom:-1rem; }
+  .notice-foot{ padding-top:.4rem; }
+  .nf-v{ font-size:.6rem; }
+  .n-prog{ margin-top:.35rem; }
+
+  /* ③ 量化 */
+  .sp--score{ grid-template-columns:.9fr 1.1fr; gap:.7rem; }
+  .sp--score .sp-r{ padding-left:.7rem; }
+  .qs-hero b{ font-size: min(19cqw, 2.8rem); }
+  .qs-hero em{ font-size:.52rem; }
+  .qs-meta{ gap:.35rem; margin-top:.2rem; }
+  .qs-level{ width:1.4rem; height:1.4rem; font-size:.75rem; border-radius:.42rem; }
+  .qs-rank{ font-size:.54rem; }
+  .qs-sums{ grid-template-columns:1fr; gap:.3rem; margin-top:.5rem; }
+  .qs-sum{ padding:.4rem .45rem; border-radius:.55rem; }
+  .qs-sum b{ font-size:.95rem; }
+  .qs-sum span{ font-size:.46rem; letter-spacing:.08em; }
+  .qs-note{ display:none; }
+  .qs-timeline{ display:none; }
+  .qs-sect{ font-size:.48rem; padding-bottom:.32rem; letter-spacing:.14em; }
+  .qs-date{ font-size:.5rem; }
+  .q-row{ grid-template-columns:2.2rem 1fr 1.6rem; gap:.3rem; }
+  .q-item{ font-size:.46rem; padding:.14rem 0; border-radius:.26rem; }
+  .q-reason{ font-size:.64rem; }
+  .q-pt{ font-size:.64rem; }
+  .q-bars{ display:none; }
+
+  /* ④ 课表 */
+  .prows{ gap:.22rem; }
+  .prow{ grid-template-columns:1.3rem 5rem 1fr; gap:.5rem; padding:0 .55rem; min-height:1.75rem; border-radius:.55rem; }
+  .pr-no{ width:1.22rem; height:1.22rem; font-size:.56rem; }
+  .pr-time{ font-size:.56rem; }
+  .pr-sub{ font-size:1rem; }
+  .pr-tag{ display:none; }
+  .pr-bar{ height:2px; }
+  .sched-foot{ padding-top:.4rem; margin-top:.4rem; font-size:.54rem; gap:.5rem; }
+
+  /* ⑤ 作业 · 值日 */
+  .hw-list{ gap:.26rem; }
+  .hw-row{ grid-template-columns:1.75rem 1fr; gap:.35rem; padding:.26rem .38rem; border-radius:.45rem; }
+  .hw-k{ font-size:.46rem; padding:.14rem 0; border-radius:.28rem; }
+  .hw-v{ font-size:.62rem; -webkit-line-clamp:1; }
+  /* 独立整页的大字号规则在窄卡里必须让位，否则行被撑爆、文字重叠 */
+  .hw-list--full{ gap:.2rem; }
+  .hw-list--full .hw-row{ grid-template-columns:1.8rem 1fr; gap:.32rem; padding:.22rem .36rem; min-height:0; border-radius:.42rem; }
+  .hw-list--full .hw-k{ font-size:.44rem; padding:.1rem 0; }
+  .hw-list--full .hw-v{ font-size:.58rem; -webkit-line-clamp:2; }
+  .side-box{ padding:.36rem .45rem; border-radius:.5rem; }
+  .sb-head{ font-size:.46rem; letter-spacing:.12em; margin-bottom:.26rem; }
+  .duty-chip{ font-size:.56rem; padding:.14rem .38rem .14rem .14rem; gap:.22rem; }
+  .duty-chip i{ width:.75rem; height:.75rem; font-size:.4rem; }
+  .duty-area{ font-size:.5rem; margin-top:.2rem; }
+  .att-row{ gap:.2rem; }
+  .att-row b{ font-size:1.25rem; }
+  .att-row span{ font-size:.42rem; margin-top:.16rem; }
+  .tmr-list{ gap:.18rem; }
+  .tmr-c{ font-size:.52rem; padding:.14rem .32rem; }
+  .att-body{ gap:.34rem; }
+  .att-bar{ height:.4rem; }
+  /* 小卡里改回一行胶囊，避免被压成细条 */
+  .tmr-rows{ display:flex; flex-wrap:wrap; align-content:center; gap:.16rem; min-height:0; overflow:visible; }
+  .tmr-row{ flex:0 0 auto; display:inline-flex; align-items:center; gap:.2rem;
+    padding:.08rem .34rem .08rem .16rem; border-radius:99px; background:rgba(43,42,44,.05); min-height:0; }
+  .tmr-row i{ width:.8rem; height:.8rem; font-size:.36rem; background:transparent; }
+  .tmr-row span{ font-size:.56rem; }
+  .tmr-row em{ font-size:.44rem; }
+  .att-body{ flex:1 1 auto; justify-content:center; gap:.3rem; }
+  .att-bar{ height:.34rem; }
+}
+
+/* 更窄（竖屏 / 窄窗）：栅格改为两列堆叠 */
+@media (max-aspect-ratio: 1.15){
+  .stage.is-grid{
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, minmax(0,1fr));
+    grid-template-areas:
+      "clock notice"
+      "score score"
+      "sched side";
+  }
+}
+
+/* ---------- 缩略页内容分布（用满高度，不空荡） ---------- */
+.pk-mini{ justify-content:space-between; gap:.34rem; }
+.pk-hero{ display:flex; flex-direction:column; justify-content:center; gap:.26rem; min-height:0; }
+.pk-foot{
+  font-size:.58rem; color:var(--ink-4); letter-spacing:.06em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.rail-foot{
+  flex:0 0 auto; display:flex; align-items:center; gap:.42rem;
+  margin-top:.15rem; padding:.55rem .3rem 0;
+  border-top:1px solid var(--line);
+  font-size:.56rem; letter-spacing:.14em; color:var(--ink-4); font-weight:600;
+}
+.rf-dot{
+  width:.36rem; height:.36rem; border-radius:50%;
+  background:var(--main); box-shadow:0 0 0 .18rem rgba(143,162,182,.18);
+}
+
+/* ---------- ① 时间页：紧凑时的排布 ---------- */
+@container pg (max-width: 860px){
+  .clock-wrap{ flex:0 0 auto; justify-content:flex-start; padding:0; }
+  .clock{ font-size: min(23cqw, 5.2rem); }
+  .p1-week{ margin-top:.35rem; font-size:.54rem; letter-spacing:.1em; }
+  .p1-bottom{
+    grid-template-columns:1fr; gap:.32rem;
+    margin-top:auto; padding-top:.45rem;
+  }
+  .p1-cell{ gap:.28rem; }
+  .p1-cell + .p1-cell{
+    border-left:none; padding-left:0;
+    border-top:1px solid var(--line-2); padding-top:.34rem;
+  }
+  .p1-cell .p1-row:nth-child(3){ display:none; }
+  .p1-row{ font-size:.62rem; }
+  .ln{ margin:.4rem 0; }
+}
+
+/* ---------- 栅格视图：五块同屏，字号压到仍然看得清的档位（不是越小越好） ---------- */
+@container pg (max-width: 860px){
+  .hw-row{ flex:1 1 0; min-height:0; padding:.22rem .38rem; gap:.4rem; }
+  .hw-list{ gap:.2rem; }
+  .hw-k{ font-size:.56rem; padding:.12rem 0; }
+  .hw-v{ font-size:.74rem; -webkit-line-clamp:1; }
+  .side-box{ padding:.36rem .46rem; border-radius:.5rem; }
+  .sb-head{ font-size:.54rem; margin-bottom:.22rem; letter-spacing:.12em; }
+  .duty-chip{ font-size:.64rem; padding:.12rem .38rem .12rem .12rem; gap:.24rem; }
+  .duty-chip i{ width:.86rem; height:.86rem; font-size:.44rem; }
+  .duty-area{ font-size:.56rem; margin-top:.18rem; }
+  .att-row b{ font-size:1.1rem; }
+  .att-row span{ font-size:.5rem; margin-top:.14rem; }
+  .tmr-c{ font-size:.6rem; padding:.14rem .34rem; }
+  .qs-hero b{ font-size: min(21cqw, 3.5rem); }
+  .qs-sums{ grid-template-columns:1fr; gap:.26rem; margin-top:.45rem; }
+  .qs-sum{ padding:.34rem .44rem; }
+  .qs-sum b{ font-size:1.02rem; }
+  .qs-sum span{ font-size:.52rem; }
+  .q-reason{ font-size:.72rem; }
+  .q-item{ font-size:.56rem; padding:.14rem 0; }
+  .q-pt{ font-size:.72rem; }
+  .pr-tag{ font-size:.52rem; }
+  .prow{ padding:0 .62rem; }
+  .pr-sub{ font-size:1.18rem; }
+  .pr-time{ font-size:.66rem; }
+  .pr-no{ width:1.62rem; height:1.62rem; font-size:.7rem; }
+  .nl-title{ font-size:.76rem; -webkit-line-clamp:2; }
+  .nl-no{ font-size:.56rem; }
+}

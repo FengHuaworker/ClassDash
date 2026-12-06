@@ -1,0 +1,18 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 本地班级数据（含真实姓名，不入库；首次运行会按 app/embedded.js 自动创建）
+data/
+
+# Electron 绿色版运行时缓存
+.classdash-runtime/
+
+# 临时文件
+*.log
+_*.js
+v-*.png
+shot*.png
+chk-*.png
+qa-*.png
+sch-*.png

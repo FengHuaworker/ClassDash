@@ -1,0 +1,46 @@
+{
+  "name": "classdash",
+  "version": "1.1.0",
+  "description": "ClassDash 班级看板 — 常驻托盘的班级大屏看板（绿色单文件版）",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder --win portable",
+    "build:dir": "electron-builder --win dir"
+  },
+  "author": "ClassDash",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.classdash.board",
+    "productName": "ClassDash",
+    "copyright": "ClassDash",
+    "asar": true,
+    "files": [
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "app/assets/icon.png",
+      "artifactName": "ClassDash-${version}-便携版.${ext}"
+    },
+    "portable": {
+      "useZip": true
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}
