@@ -34,7 +34,7 @@
         }
       ],
       "icon": "app/assets/icon.png",
-      "artifactName": "ClassDash-${version}-便携版.${ext}"
+      "artifactName": "ClassDash-${version}-portable.${ext}"
     },
     "portable": {
       "useZip": true

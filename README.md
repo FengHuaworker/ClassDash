@@ -27,7 +27,7 @@
 
 ### 推荐：绿色单文件 exe（学校电脑用这个）
 
-从 [**Releases**](https://github.com/FengHuaworker/ClassDash/releases) 下载 `ClassDash-1.1.0-便携版.exe`，**单独复制到学校 D 盘**（比如 `D:\ClassDash\ClassDash.exe`），双击即用。不需要安装、不需要 Node、不需要联网。
+从 [**Releases**](https://github.com/FengHuaworker/ClassDash/releases) 下载 `ClassDash-1.1.0-portable.exe`，**单独复制到学校 D 盘**（比如 `D:\ClassDash\ClassDash.exe`），双击即用。不需要安装、不需要 Node、不需要联网。
 
 **数据放在 exe 旁边的 `data\board.json`**：第一次运行自动创建，之后只读写这里；清空量化前还会自动备份到 `data\backup\`。放 D 盘就不受 C 盘每日还原影响。
 
